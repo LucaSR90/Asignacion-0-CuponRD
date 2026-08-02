@@ -14,6 +14,8 @@ class CouponEntity {
   final bool isFavorite;
   final bool isRedeemed;
   final DateTime createdAt;
+  final double originalPrice;
+  final double discountedPrice;
 
   CouponEntity({
     required this.id,
@@ -31,6 +33,8 @@ class CouponEntity {
     required this.isFavorite,
     required this.isRedeemed,
     required this.createdAt,
+    required this.originalPrice,
+    required this.discountedPrice,
   });
 
   String get discountLabel {

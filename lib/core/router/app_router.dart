@@ -8,6 +8,8 @@ import '../../features/coupons/presentation/screens/categories_screen.dart';
 import '../../features/coupons/presentation/screens/coupon_detail_screen.dart';
 import '../../features/favorites/presentation/screens/favorites_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/scanner/presentation/screens/scanner_screen.dart';
+import '../../shared/presentation/screens/main_screen.dart';
 import '../../shared/presentation/screens/splash_screen.dart';
 import '../../shared/presentation/screens/onboarding_screen.dart';
 
@@ -31,17 +33,28 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
       ),
-      // Home
-      GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
-      // Search
+      // Main App Shell (Home, Categories, Scanner, Favorites, Profile)
       GoRoute(
-        path: '/search',
-        builder: (context, state) => const SearchScreen(),
+        path: '/home',
+        builder: (context, state) => const MainScreen(),
       ),
-      // Categories
+      // Mantener rutas individuales si se navega directamente, 
+      // pero ahora MainScreen maneja la navegación principal.
       GoRoute(
         path: '/categories',
-        builder: (context, state) => const CategoriesScreen(),
+        builder: (context, state) => const MainScreen(),
+      ),
+      GoRoute(
+        path: '/favorites',
+        builder: (context, state) => const MainScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const MainScreen(),
+      ),
+      GoRoute(
+        path: '/scanner',
+        builder: (context, state) => const MainScreen(),
       ),
       // Coupon Detail
       GoRoute(
@@ -50,16 +63,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           final id = state.pathParameters['id'] ?? '';
           return CouponDetailScreen(couponId: id);
         },
-      ),
-      // Favorites
-      GoRoute(
-        path: '/favorites',
-        builder: (context, state) => const FavoritesScreen(),
-      ),
-      // Profile
-      GoRoute(
-        path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
       ),
     ],
   );

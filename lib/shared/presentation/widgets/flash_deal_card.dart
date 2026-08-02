@@ -38,7 +38,7 @@ class FlashDealCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Imagen
+                // Imagen con cargador y error handling
                 Container(
                   width: double.infinity,
                   height: 100,
@@ -47,13 +47,23 @@ class FlashDealCard extends StatelessWidget {
                       topLeft: Radius.circular(14),
                       topRight: Radius.circular(14),
                     ),
-                    color: Colors.grey[300],
-                    image: DecorationImage(
-                      image: NetworkImage(coupon.imageUrl),
+                    color: Colors.grey[200],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(14),
+                      topRight: Radius.circular(14),
+                    ),
+                    child: Image.network(
+                      coupon.imageUrl,
                       fit: BoxFit.cover,
-                      onError: (exception, stackTrace) {
-                        return;
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)));
                       },
+                      errorBuilder: (context, error, stackTrace) => const Center(
+                        child: Icon(Icons.image_not_supported, color: Colors.grey, size: 30),
+                      ),
                     ),
                   ),
                 ),
@@ -67,6 +77,7 @@ class FlashDealCard extends StatelessWidget {
                         coupon.storeName,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w600,
+                              color: Theme.of(context).colorScheme.secondary,
                             ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -74,9 +85,9 @@ class FlashDealCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         coupon.title,
-                        style:
-                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
+                                  color: Colors.black87,
                                 ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
