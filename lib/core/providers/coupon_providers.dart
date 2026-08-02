@@ -2,95 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/coupon_entity.dart';
 import '../../domain/entities/category_entity.dart';
 import 'package:flutter/material.dart';
+import '../../features/coupons/data/coupon_repository.dart';
 
-// Mock data - Cupones
-final _mockCoupons = [
-  CouponEntity(
-    id: '1',
-    title: '50% en Pizza Familiar',
-    description: 'Descuento en cualquier pizza familiar',
-    discountType: 'percentage',
-    discountValue: 50,
-    code: 'PIZZA50',
-    validFrom: DateTime.now(),
-    validUntil: DateTime.now().add(const Duration(days: 5)),
-    imageUrl: 'https://via.placeholder.com/300x150?text=Pizza',
-    storeName: 'Domino\'s Pizza',
-    category: 'Alimentos',
-    terms: 'Válido solo con compra mínima de RD\$ 500',
-    isFavorite: false,
-    isRedeemed: false,
-    createdAt: DateTime.now(),
-  ),
-  CouponEntity(
-    id: '2',
-    title: 'RD\$ 200 en Ropa',
-    description: 'Descuento fijo en tienda',
-    discountType: 'fixed',
-    discountValue: 200,
-    code: 'ROPA200',
-    validFrom: DateTime.now(),
-    validUntil: DateTime.now().add(const Duration(days: 10)),
-    imageUrl: 'https://via.placeholder.com/300x150?text=Ropa',
-    storeName: 'Fashion Store',
-    category: 'Ropa',
-    terms: 'Aplicable a todas las prendas',
-    isFavorite: false,
-    isRedeemed: false,
-    createdAt: DateTime.now(),
-  ),
-  CouponEntity(
-    id: '3',
-    title: '30% en Electrónica',
-    description: 'Gran descuento en gadgets y accesorios',
-    discountType: 'percentage',
-    discountValue: 30,
-    code: 'TECH30',
-    validFrom: DateTime.now(),
-    validUntil: DateTime.now().add(const Duration(days: 7)),
-    imageUrl: 'https://via.placeholder.com/300x150?text=Tech',
-    storeName: 'Tech World',
-    category: 'Tecnología',
-    terms: 'No acumulable con otras promociones',
-    isFavorite: false,
-    isRedeemed: false,
-    createdAt: DateTime.now(),
-  ),
-  CouponEntity(
-    id: '4',
-    title: '2x1 en Café',
-    description: 'Compra uno y lleva dos',
-    discountType: 'percentage',
-    discountValue: 100,
-    code: 'CAFE2X1',
-    validFrom: DateTime.now(),
-    validUntil: DateTime.now().add(const Duration(days: 3)),
-    imageUrl: 'https://via.placeholder.com/300x150?text=Cafe',
-    storeName: 'Café Dominicano',
-    category: 'Alimentos',
-    terms: 'Solo para bebidas calientes',
-    isFavorite: false,
-    isRedeemed: false,
-    createdAt: DateTime.now(),
-  ),
-  CouponEntity(
-    id: '5',
-    title: '25% en Gimnasio',
-    description: 'Membresía con descuento',
-    discountType: 'percentage',
-    discountValue: 25,
-    code: 'GYM25',
-    validFrom: DateTime.now(),
-    validUntil: DateTime.now().add(const Duration(days: 15)),
-    imageUrl: 'https://via.placeholder.com/300x150?text=Gym',
-    storeName: 'FitLife Gym',
-    category: 'Salud',
-    terms: 'Válido por 3 meses',
-    isFavorite: false,
-    isRedeemed: false,
-    createdAt: DateTime.now(),
-  ),
-];
+// Repositorio
+final couponRepositoryProvider = Provider((ref) => CouponRepository());
 
 // Mock data - Categorías
 final _mockCategories = [
@@ -136,24 +51,22 @@ final categoriesProvider = Provider<List<CategoryEntity>>((ref) {
   return _mockCategories;
 });
 
-// Provider de todos los cupones
-final allCouponsProvider = Provider<List<CouponEntity>>((ref) {
-  return _mockCoupons;
+// Provider de todos los cupones desde Firestore (Stream)
+final allCouponsProvider = StreamProvider<List<CouponEntity>>((ref) {
+  return ref.watch(couponRepositoryProvider).getCouponsStream();
 });
 
 // Provider de flash deals (cupones con descuento > 40%)
 final flashDealsProvider = Provider<List<CouponEntity>>((ref) {
-  final coupons = ref.watch(allCouponsProvider);
-  return coupons
-      .where((coupon) =>
-          coupon.discountType == 'percentage' && coupon.discountValue > 40)
-      .toList();
-});
-
-// Provider de cupones destacados
-final featuredCouponsProvider = Provider<List<CouponEntity>>((ref) {
-  final coupons = ref.watch(allCouponsProvider);
-  return coupons.take(4).toList();
+  final couponsAsync = ref.watch(allCouponsProvider);
+  return couponsAsync.when(
+    data: (coupons) => coupons
+        .where((coupon) =>
+            coupon.discountType == 'percentage' && coupon.discountValue > 40)
+        .toList(),
+    loading: () => [],
+    error: (_, __) => [],
+  );
 });
 
 // Provider de categoría seleccionada
@@ -161,16 +74,38 @@ final selectedCategoryProvider = StateProvider<String?>((ref) {
   return null;
 });
 
-// Provider de cupones filtrados por categoría
+// Provider para el término de búsqueda
+final searchQueryProvider = StateProvider<String>((ref) => '');
+
+// Provider de cupones filtrados por categoría y búsqueda
 final filteredCouponsProvider = Provider<List<CouponEntity>>((ref) {
-  final coupons = ref.watch(allCouponsProvider);
+  final couponsAsync = ref.watch(allCouponsProvider);
   final selectedCategory = ref.watch(selectedCategoryProvider);
+  final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
 
-  if (selectedCategory == null) {
-    return coupons;
-  }
+  return couponsAsync.when(
+    data: (coupons) {
+      return coupons.where((coupon) {
+        final matchesCategory = selectedCategory == null || coupon.category == selectedCategory;
+        final matchesSearch = searchQuery.isEmpty || 
+            coupon.title.toLowerCase().contains(searchQuery) ||
+            coupon.storeName.toLowerCase().contains(searchQuery) ||
+            coupon.code.toLowerCase().contains(searchQuery);
+        
+        return matchesCategory && matchesSearch;
+      }).toList();
+    },
+    loading: () => [],
+    error: (_, __) => [],
+  );
+});
 
-  return coupons
-      .where((coupon) => coupon.category == selectedCategory)
-      .toList();
+// Provider para obtener un cupón por ID
+final couponByIdProvider = Provider.family<CouponEntity?, String>((ref, id) {
+  final couponsAsync = ref.watch(allCouponsProvider);
+  return couponsAsync.when(
+    data: (coupons) => coupons.firstWhere((c) => c.id == id, orElse: () => coupons.first),
+    loading: () => null,
+    error: (_, __) => null,
+  );
 });

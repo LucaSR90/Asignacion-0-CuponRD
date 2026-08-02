@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../../domain/entities/coupon_entity.dart';
+import 'package:go_router/go_router.dart';
 
 class BannerCarousel extends StatefulWidget {
-  const BannerCarousel({Key? key}) : super(key: key);
+  final List<CouponEntity> featuredCoupons;
+  const BannerCarousel({Key? key, required this.featuredCoupons}) : super(key: key);
 
   @override
   State<BannerCarousel> createState() => _BannerCarouselState();
@@ -10,12 +13,6 @@ class BannerCarousel extends StatefulWidget {
 class _BannerCarouselState extends State<BannerCarousel> {
   late PageController _pageController;
   int _currentPage = 0;
-
-  final List<String> banners = [
-    'https://via.placeholder.com/500x200?text=Banner+1',
-    'https://via.placeholder.com/500x200?text=Banner+2',
-    'https://via.placeholder.com/500x200?text=Banner+3',
-  ];
 
   @override
   void initState() {
@@ -31,17 +28,20 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.featuredCoupons.isEmpty) return const SizedBox.shrink();
+
     return Column(
       children: [
         Container(
-          height: 160,
+          height: 180,
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withOpacity(0.15),
                 blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -50,50 +50,81 @@ class _BannerCarouselState extends State<BannerCarousel> {
             onPageChanged: (index) {
               setState(() => _currentPage = index);
             },
-            itemCount: banners.length,
+            itemCount: widget.featuredCoupons.length,
             itemBuilder: (context, index) {
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.network(
-                  banners[index],
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Theme.of(context).colorScheme.primary,
-                      child: Center(
-                        child: Text(
-                          'Promoción ${index + 1}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
+              final coupon = widget.featuredCoupons[index];
+              return GestureDetector(
+                onTap: () => context.push('/coupon/${coupon.id}'),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.network(
+                        coupon.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          color: Colors.blue[800],
+                          child: const Icon(Icons.local_offer, color: Colors.white, size: 50),
                         ),
                       ),
-                    );
-                  },
+                    ),
+                    // Gradiente overlay
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [
+                            Colors.black.withOpacity(0.8),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Info de la oferta
+                    Positioned(
+                      bottom: 20,
+                      left: 20,
+                      right: 20,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            coupon.storeName,
+                            style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold, fontSize: 14),
+                          ),
+                          Text(
+                            coupon.title,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               );
             },
           ),
         ),
         // Indicadores
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(
-              banners.length,
-              (index) => Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _currentPage == index
-                      ? Theme.of(context).colorScheme.primary
-                      : Colors.grey[300],
-                ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(
+            widget.featuredCoupons.length,
+            (index) => AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              width: _currentPage == index ? 24 : 8,
+              height: 8,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                color: _currentPage == index
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.grey[300],
               ),
             ),
           ),

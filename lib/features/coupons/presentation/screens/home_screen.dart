@@ -1,21 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../shared/presentation/widgets/banner_carousel.dart';
 import '../../../../shared/presentation/widgets/coupon_card.dart';
 import '../../../../shared/presentation/widgets/category_chip.dart';
 import '../../../../shared/presentation/widgets/section_header.dart';
 import '../../../../shared/presentation/widgets/flash_deal_card.dart';
 import '../../../../core/providers/coupon_providers.dart';
+import '../../../../domain/models/coupon_model.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({Key? key}) : super(key: key);
+
+  void _toggleFavorite(BuildContext context, dynamic coupon) {
+    final box = Hive.box<CouponModel>('favorite_coupons');
+    final isFavorite = box.containsKey(coupon.id);
+
+    if (isFavorite) {
+      box.delete(coupon.id);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Eliminado de favoritos'), duration: Duration(seconds: 1)),
+      );
+    } else {
+      final model = CouponModel(
+        id: coupon.id,
+        title: coupon.title,
+        storeName: coupon.storeName,
+        discountPercentage: coupon.discountType == 'percentage' ? coupon.discountValue : 0.0,
+        code: coupon.code,
+        originalPrice: coupon.originalPrice,
+        discountedPrice: coupon.discountedPrice,
+        expirationDate: coupon.validUntil,
+        imagePath: coupon.imageUrl,
+        isOfflineAvailable: true,
+      );
+      box.put(coupon.id, model);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Guardado en Cartera Offline'), duration: Duration(seconds: 1)),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categories = ref.watch(categoriesProvider);
     final flashDeals = ref.watch(flashDealsProvider);
-    final coupons = ref.watch(allCouponsProvider);
+    final coupons = ref.watch(filteredCouponsProvider);
     final selectedCategory = ref.watch(selectedCategoryProvider);
 
     return Scaffold(
@@ -58,30 +89,21 @@ class HomeScreen extends ConsumerWidget {
                 // Barra de búsqueda
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: GestureDetector(
-                    onTap: () => context.go('/search'),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[200],
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: Colors.grey[300]!,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.search,
-                            color: Colors.grey[600],
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            'Buscar cupones...',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ],
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[200],
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.grey[300]!),
+                    ),
+                    child: TextField(
+                      onChanged: (value) => ref.read(searchQueryProvider.notifier).state = value,
+                      decoration: InputDecoration(
+                        icon: Icon(Icons.search, color: Colors.grey[600]),
+                        hintText: 'Buscar cupones, tiendas...',
+                        border: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
                       ),
                     ),
                   ),
@@ -89,7 +111,9 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
 
                 // Banner Carousel
-                BannerCarousel(),
+                BannerCarousel(
+                  featuredCoupons: coupons.take(3).toList(),
+                ),
 
                 const SizedBox(height: 8),
 
@@ -176,10 +200,16 @@ class HomeScreen extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       itemCount: flashDeals.length,
                       itemBuilder: (context, index) {
-                        return FlashDealCard(
-                          coupon: flashDeals[index],
-                          onTap: () =>
-                              context.go('/coupon/${flashDeals[index].id}'),
+                        return ValueListenableBuilder(
+                          valueListenable: Hive.box<CouponModel>('favorite_coupons').listenable(),
+                          builder: (context, box, _) {
+                            final isFavorite = box.containsKey(flashDeals[index].id);
+                            return FlashDealCard(
+                              coupon: flashDeals[index],
+                              onTap: () =>
+                                  context.push('/coupon/${flashDeals[index].id}'),
+                            );
+                          },
                         );
                       },
                     ),
@@ -189,33 +219,41 @@ class HomeScreen extends ConsumerWidget {
 
                 // Sección Cupones Destacados
                 SectionHeader(
-                  title: 'Cupones Destacados',
+                  title: 'Resultados',
                   onViewAll: () => context.go('/categories'),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 0.85,
-                    ),
-                    itemCount: coupons.take(4).length,
-                    itemBuilder: (context, index) {
-                      final coupon = coupons[index];
-                      return CouponCard(
-                        coupon: coupon,
-                        onTap: () => context.go('/coupon/${coupon.id}'),
-                        onFavoriteTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: const Text('Añadido a favoritos'),
-                              duration: const Duration(seconds: 2),
-                            ),
+                  child: ValueListenableBuilder(
+                    valueListenable: Hive.box<CouponModel>('favorite_coupons').listenable(),
+                    builder: (context, box, _) {
+                      if (coupons.isEmpty) {
+                        return const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(20),
+                            child: Text('No se encontraron cupones'),
+                          ),
+                        );
+                      }
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.56,
+                        ),
+                        itemCount: coupons.length,
+                        itemBuilder: (context, index) {
+                          final coupon = coupons[index];
+                          final isFavorite = box.containsKey(coupon.id);
+                          return CouponCard(
+                            coupon: coupon,
+                            isFavorite: isFavorite,
+                            onTap: () => context.push('/coupon/${coupon.id}'),
+                            onFavoriteTap: () => _toggleFavorite(context, coupon),
                           );
                         },
                       );
@@ -228,47 +266,6 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.category_outlined),
-            selectedIcon: Icon(Icons.category),
-            label: 'Categorías',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.favorite_outline),
-            selectedIcon: Icon(Icons.favorite),
-            label: 'Favoritos',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Perfil',
-          ),
-        ],
-        onDestinationSelected: (index) {
-          switch (index) {
-            case 0:
-              context.go('/home');
-              break;
-            case 1:
-              context.go('/categories');
-              break;
-            case 2:
-              context.go('/favorites');
-              break;
-            case 3:
-              context.go('/profile');
-              break;
-          }
-        },
       ),
     );
   }
