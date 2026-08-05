@@ -13,7 +13,7 @@ import 'package:share_plus/share_plus.dart';
 class CouponDetailScreen extends ConsumerStatefulWidget {
   final String couponId;
 
-  const CouponDetailScreen({Key? key, required this.couponId}) : super(key: key);
+  const CouponDetailScreen({super.key, required this.couponId});
 
   @override
   ConsumerState<CouponDetailScreen> createState() => _CouponDetailScreenState();
@@ -35,9 +35,11 @@ class _CouponDetailScreenState extends ConsumerState<CouponDetailScreen> {
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_remainingTime.inSeconds > 0) {
-        setState(() {
-          _remainingTime = _remainingTime - const Duration(seconds: 1);
-        });
+        if (mounted) {
+          setState(() {
+            _remainingTime = _remainingTime - const Duration(seconds: 1);
+          });
+        }
       } else {
         _timer.cancel();
       }
@@ -82,7 +84,7 @@ class _CouponDetailScreenState extends ConsumerState<CouponDetailScreen> {
         const SnackBar(content: Text('Guardado en Cartera Offline')),
       );
     }
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   void _showRedeemDialog(CouponEntity coupon) {
@@ -199,6 +201,7 @@ class _CouponDetailScreenState extends ConsumerState<CouponDetailScreen> {
                         child: IconButton(
                           icon: const Icon(Icons.share, color: Colors.black),
                           onPressed: () {
+                            // ignore: deprecated_member_use
                             Share.share(
                               "¡Mira esta oferta en CuponRD!: ${coupon.title} en ${coupon.storeName} - Código: ${coupon.code}",
                             );
@@ -471,7 +474,7 @@ class _CouponDetailScreenState extends ConsumerState<CouponDetailScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, -2)),
+            BoxShadow(color: Colors.black.withAlpha(25), blurRadius: 10, offset: const Offset(0, -2)),
           ],
         ),
         child: SizedBox(
@@ -532,7 +535,7 @@ class _CouponDetailScreenState extends ConsumerState<CouponDetailScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.grey[200]!),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10),
+            BoxShadow(color: Colors.black.withAlpha(13), blurRadius: 10),
           ],
         ),
         child: Column(

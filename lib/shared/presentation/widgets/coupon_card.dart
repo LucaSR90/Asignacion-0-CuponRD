@@ -8,12 +8,12 @@ class CouponCard extends StatelessWidget {
   final bool isFavorite;
 
   const CouponCard({
-    Key? key,
+    super.key,
     required this.coupon,
     required this.onTap,
     this.onFavoriteTap,
     this.isFavorite = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

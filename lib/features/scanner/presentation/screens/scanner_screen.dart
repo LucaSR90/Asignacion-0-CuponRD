@@ -9,7 +9,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../domain/models/coupon_model.dart';
 
 class ScannerScreen extends StatefulWidget {
-  const ScannerScreen({Key? key}) : super(key: key);
+  const ScannerScreen({super.key});
 
   @override
   State<ScannerScreen> createState() => _ScannerScreenState();
@@ -113,6 +113,8 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
     try {
       final XFile rawImage = await _cameraController!.takePicture();
       
+      if (!mounted) return;
+
       setState(() {
         _statusMessage = "Recortando al marco...";
         _processingProgress = 0.4;
@@ -121,6 +123,8 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
       // Lógica de Recorte
       final File croppedFile = await _cropToOverlay(rawImage);
 
+      if (!mounted) return;
+
       setState(() {
         _statusMessage = "Extrayendo texto (IA)...";
         _processingProgress = 0.7;
@@ -128,6 +132,8 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
 
       final inputImage = InputImage.fromFile(croppedFile);
       final RecognizedText recognizedText = await _textRecognizer.processImage(inputImage);
+
+      if (!mounted) return;
 
       setState(() {
         _statusMessage = "Finalizando...";
@@ -154,14 +160,12 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
   }
 
   Future<File> _cropToOverlay(XFile image) async {
+    final size = MediaQuery.sizeOf(context);
     final bytes = await image.readAsBytes();
     img.Image? originalImage = img.decodeImage(bytes);
 
     if (originalImage == null) return File(image.path);
 
-    // Dimensiones del visor en pantalla
-    final size = MediaQuery.of(context).size;
-    
     // Dimensiones del marco verde en el diseño (0.8 width, 250 height)
     const double frameWidthPercent = 0.8;
     const double frameHeight = 250.0;
@@ -174,8 +178,6 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
     final double frameY = (screenHeight - frameHeight) / 2;
 
     // Mapear a píxeles reales de la imagen
-    // La cámara suele estar en modo vertical, pero la imagen puede venir rotada.
-    // Presuponemos orientación vertical (High resolution suele ser 1080x1920 aprox)
     final double scaleX = originalImage.width / screenWidth;
     final double scaleY = originalImage.height / screenHeight;
 
@@ -259,9 +261,11 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
                       );
                       box.put(newId, model);
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Guardado en Mis Guardados > Escaneados')),
-                      );
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Guardado en Mis Guardados > Escaneados')),
+                        );
+                      }
                     },
                     child: const Text("Guardar"),
                   ),
@@ -351,7 +355,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
       children: [
         ColorFiltered(
           colorFilter: ColorFilter.mode(
-            Colors.black.withOpacity(0.6),
+            Colors.black.withAlpha(153),
             BlendMode.srcOut,
           ),
           child: Stack(
@@ -365,7 +369,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
               Align(
                 alignment: Alignment.center,
                 child: Container(
-                  width: MediaQuery.of(context).size.width * 0.8,
+                  width: MediaQuery.sizeOf(context).width * 0.8,
                   height: 250,
                   decoration: BoxDecoration(
                     color: Colors.red,
@@ -378,14 +382,14 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
         ),
         Center(
           child: Container(
-            width: MediaQuery.of(context).size.width * 0.8,
+            width: MediaQuery.sizeOf(context).width * 0.8,
             height: 250,
             decoration: BoxDecoration(
               border: Border.all(color: Colors.greenAccent, width: 3),
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.greenAccent.withOpacity(0.2),
+                  color: Colors.greenAccent.withAlpha(51),
                   blurRadius: 15,
                   spreadRadius: 2,
                 )
@@ -443,7 +447,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.85),
+          color: Colors.black.withAlpha(217),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.white12),
         ),

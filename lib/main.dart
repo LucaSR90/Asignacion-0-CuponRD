@@ -12,35 +12,35 @@ void main() async {
   try {
     WidgetsFlutterBinding.ensureInitialized();
     
-    print("Inicializando Firebase...");
+    debugPrint("Inicializando Firebase...");
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
     
-    print("Inicializando Hive...");
+    debugPrint("Inicializando Hive...");
     await Hive.initFlutter();
     
     Hive.registerAdapter(CouponModelAdapter());
     
-    print("Abriendo Box...");
+    debugPrint("Abriendo Box...");
     try {
       await Hive.openBox<CouponModel>('favorite_coupons');
     } catch (e) {
-      print("Error al abrir box, reintentando limpieza: $e");
+      debugPrint("Error al abrir box, reintentando limpieza: $e");
       await Hive.deleteBoxFromDisk('favorite_coupons');
       await Hive.openBox<CouponModel>('favorite_coupons');
     }
 
     runApp(const ProviderScope(child: CuponRDApp()));
   } catch (e) {
-    print("Error crítico en main: $e");
+    debugPrint("Error crítico en main: $e");
     // Intentar arrancar la app aunque falle algo para ver si muestra UI
     runApp(MaterialApp(home: Scaffold(body: Center(child: Text("Error de inicio: $e")))));
   }
 }
 
 class CuponRDApp extends ConsumerWidget {
-  const CuponRDApp({Key? key}) : super(key: key);
+  const CuponRDApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

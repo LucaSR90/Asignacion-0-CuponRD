@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/providers/app_providers.dart';
 
 class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({Key? key}) : super(key: key);
+  const ProfileScreen({super.key});
 
   Future<void> _signOut(BuildContext context) async {
     await FirebaseAuth.instance.signOut();
@@ -37,7 +37,7 @@ class ProfileScreen extends ConsumerWidget {
                     title: const Text('Modo Oscuro'),
                     subtitle: const Text('Cambiar el tema de la aplicación'),
                     value: isDarkMode,
-                    activeColor: Colors.orange,
+                    activeThumbColor: Colors.orange,
                     onChanged: (value) {
                       ref.read(themeProvider.notifier).state = value;
                     },
@@ -166,9 +166,9 @@ class ProfileScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.blue[50]?.withOpacity(ref.watch(themeProvider) ? 0.1 : 1.0),
+                  color: Colors.blue[50]?.withAlpha(ref.watch(themeProvider) ? 25 : 255),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.blue.withOpacity(0.2)),
+                  border: Border.all(color: Colors.blue.withAlpha(51)),
                 ),
                 child: Row(
                   children: [

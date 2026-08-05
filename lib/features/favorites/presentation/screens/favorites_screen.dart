@@ -5,7 +5,7 @@ import '../../../../domain/models/coupon_model.dart';
 import 'package:intl/intl.dart';
 
 class FavoritesScreen extends StatefulWidget {
-  const FavoritesScreen({Key? key}) : super(key: key);
+  const FavoritesScreen({super.key});
 
   @override
   State<FavoritesScreen> createState() => _FavoritesScreenState();
@@ -71,9 +71,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> with SingleTickerProv
               margin: const EdgeInsets.symmetric(horizontal: 20),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: isDarkMode ? Colors.blue.withOpacity(0.1) : Colors.blue[50],
+                color: isDarkMode ? Colors.blue.withAlpha(25) : Colors.blue[50],
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                border: Border.all(color: Colors.blue.withAlpha(76)),
               ),
               child: Row(
                 children: [
@@ -159,7 +159,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> with SingleTickerProv
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isDarkMode ? 0.3 : 0.05),
+              color: Colors.black.withAlpha(isDarkMode ? 76 : 13),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -232,7 +232,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> with SingleTickerProv
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDarkMode ? 0.3 : 0.05),
+            color: Colors.black.withAlpha(isDarkMode ? 76 : 13),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),

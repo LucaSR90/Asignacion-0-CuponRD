@@ -4,14 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../shared/presentation/widgets/banner_carousel.dart';
 import '../../../../shared/presentation/widgets/coupon_card.dart';
-import '../../../../shared/presentation/widgets/category_chip.dart';
 import '../../../../shared/presentation/widgets/section_header.dart';
 import '../../../../shared/presentation/widgets/flash_deal_card.dart';
 import '../../../../core/providers/coupon_providers.dart';
 import '../../../../domain/models/coupon_model.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   void _toggleFavorite(BuildContext context, dynamic coupon) {
     final box = Hive.box<CouponModel>('favorite_coupons');
@@ -203,7 +202,6 @@ class HomeScreen extends ConsumerWidget {
                         return ValueListenableBuilder(
                           valueListenable: Hive.box<CouponModel>('favorite_coupons').listenable(),
                           builder: (context, box, _) {
-                            final isFavorite = box.containsKey(flashDeals[index].id);
                             return FlashDealCard(
                               coupon: flashDeals[index],
                               onTap: () =>

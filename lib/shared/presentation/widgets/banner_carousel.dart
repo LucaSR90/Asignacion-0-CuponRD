@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 class BannerCarousel extends StatefulWidget {
   final List<CouponEntity> featuredCoupons;
-  const BannerCarousel({Key? key, required this.featuredCoupons}) : super(key: key);
+  const BannerCarousel({super.key, required this.featuredCoupons});
 
   @override
   State<BannerCarousel> createState() => _BannerCarouselState();
@@ -39,7 +39,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.15),
+                color: Colors.black.withAlpha(38),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -77,7 +77,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                           colors: [
-                            Colors.black.withOpacity(0.8),
+                            Colors.black.withAlpha(204),
                             Colors.transparent,
                           ],
                         ),
