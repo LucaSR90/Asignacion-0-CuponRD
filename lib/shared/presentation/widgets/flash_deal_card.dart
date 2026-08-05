@@ -6,10 +6,10 @@ class FlashDealCard extends StatelessWidget {
   final VoidCallback onTap;
 
   const FlashDealCard({
-    Key? key,
+    super.key,
     required this.coupon,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,7 @@ class FlashDealCard extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withAlpha(25),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),

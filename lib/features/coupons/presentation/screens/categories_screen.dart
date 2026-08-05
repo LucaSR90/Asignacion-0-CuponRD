@@ -7,7 +7,7 @@ import '../../../../domain/models/coupon_model.dart';
 import '../../../../shared/presentation/widgets/coupon_card.dart';
 
 class CategoriesScreen extends ConsumerWidget {
-  const CategoriesScreen({Key? key}) : super(key: key);
+  const CategoriesScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

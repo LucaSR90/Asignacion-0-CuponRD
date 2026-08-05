@@ -6,7 +6,7 @@ import '../../../features/profile/presentation/screens/profile_screen.dart';
 import '../../../features/scanner/presentation/screens/scanner_screen.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({Key? key}) : super(key: key);
+  const MainScreen({super.key});
 
   @override
   State<MainScreen> createState() => _MainScreenState();

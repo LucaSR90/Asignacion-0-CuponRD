@@ -2,16 +2,10 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
-import '../../features/coupons/presentation/screens/home_screen.dart';
-import '../../features/coupons/presentation/screens/search_screen.dart';
-import '../../features/coupons/presentation/screens/categories_screen.dart';
-import '../../features/coupons/presentation/screens/coupon_detail_screen.dart';
-import '../../features/favorites/presentation/screens/favorites_screen.dart';
-import '../../features/profile/presentation/screens/profile_screen.dart';
-import '../../features/scanner/presentation/screens/scanner_screen.dart';
 import '../../shared/presentation/screens/main_screen.dart';
 import '../../shared/presentation/screens/splash_screen.dart';
 import '../../shared/presentation/screens/onboarding_screen.dart';
+import '../../features/coupons/presentation/screens/coupon_detail_screen.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(

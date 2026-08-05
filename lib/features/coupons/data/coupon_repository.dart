@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter/foundation.dart';
 import '../../../domain/entities/coupon_entity.dart';
 import '../../../domain/models/coupon_model.dart';
 import 'dart:async';
@@ -29,7 +30,7 @@ class CouponRepository {
       }
 
       if (needsUpdate) {
-        print("Sincronizando catálogo maestro de CuponRD IA...");
+        debugPrint("Sincronizando catálogo maestro de CuponRD IA...");
         final batch = _firestore.batch();
 
         // Limpieza total para asegurar que no queden cupones rotos del pasado
@@ -174,10 +175,10 @@ class CouponRepository {
         }
 
         await batch.commit();
-        print("Catálogo real actualizado con éxito.");
+        debugPrint("Catálogo real actualizado con éxito.");
       }
     } catch (e) {
-      print("Error al sincronizar catálogo: $e");
+      debugPrint("Error al sincronizar catálogo: $e");
     }
   }
 

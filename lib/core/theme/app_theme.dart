@@ -87,18 +87,18 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surfaceWhite,
-        indicatorColor: primaryBlue.withOpacity(0.1),
-        iconTheme: MaterialStateProperty.resolveWith<IconThemeData?>(
+        indicatorColor: primaryBlue.withAlpha(25),
+        iconTheme: WidgetStateProperty.resolveWith<IconThemeData?>(
           (states) {
-            if (states.contains(MaterialState.selected)) {
+            if (states.contains(WidgetState.selected)) {
               return const IconThemeData(color: primaryBlue);
             }
             return const IconThemeData(color: textSecondary);
           },
         ),
-        labelTextStyle: MaterialStateProperty.resolveWith<TextStyle?>(
+        labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>(
           (states) {
-            if (states.contains(MaterialState.selected)) {
+            if (states.contains(WidgetState.selected)) {
               return const TextStyle(
                 color: primaryBlue,
                 fontSize: 12,
